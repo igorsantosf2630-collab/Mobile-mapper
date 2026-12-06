@@ -4,6 +4,8 @@ import android.accessibilityservice.GestureDescription
 import android.graphics.Path
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
+import android.content.pm.PackageManager
+import rikka.shizuku.Shizuku
 class MapperAccessibilityService:AccessibilityService(){
  override fun onAccessibilityEvent(event:AccessibilityEvent?){}
  override fun onInterrupt(){}
@@ -15,6 +17,13 @@ class MapperAccessibilityService:AccessibilityService(){
   val dm=resources.displayMetrics
   val x=p.getFloat("x_"+name,defaultX(name))*dm.widthPixels
   val y=p.getFloat("y_"+name,defaultY(name))*dm.heightPixels
+  if (Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
+   try {
+    val process=Shizuku.newProcess(arrayOf("input","tap",x.toInt().toString(),y.toInt().toString()),null,null)
+    Thread { try { process.waitFor() } catch (_: Exception) {} }.start()
+    return true
+   } catch (_: Exception) {}
+  }
   val path=Path().apply{moveTo(x,y)}
   val gesture=GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path,0,55)).build()
   dispatchGesture(gesture,null,null);return true
