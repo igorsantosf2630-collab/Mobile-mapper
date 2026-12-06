@@ -22,6 +22,7 @@ private val bg=Color(0xFF09090D); private val panel=Color(0xFF17141F); private v
 private data class Bind(val name:String,val key:Int,val x:Float,val y:Float)
 private val defaults=listOf(Bind("Atirar",KeyEvent.KEYCODE_J,.86f,.72f),Bind("Pular",KeyEvent.KEYCODE_SPACE,.88f,.48f),Bind("Agachar",KeyEvent.KEYCODE_C,.78f,.82f),Bind("Recarregar",KeyEvent.KEYCODE_R,.68f,.76f),Bind("Interagir",KeyEvent.KEYCODE_F,.55f,.72f),Bind("Habilidade",KeyEvent.KEYCODE_E,.72f,.58f))
 class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{Screen(this)}}}
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun Screen(ctx:Context){
  val prefs=remember{ctx.getSharedPreferences("kz_mapper",Context.MODE_PRIVATE)}
  val bindings=remember{mutableStateListOf<Bind>().apply{defaults.forEach{b->add(Bind(b.name,prefs.getInt("key_"+b.name,b.key),prefs.getFloat("x_"+b.name,b.x),prefs.getFloat("y_"+b.name,b.y)))}}}
