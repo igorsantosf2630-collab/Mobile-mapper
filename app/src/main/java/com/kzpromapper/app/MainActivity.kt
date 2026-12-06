@@ -3,6 +3,7 @@ package com.kzpromapper.app
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.content.pm.PackageManager
 import android.provider.Settings
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -29,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import rikka.shizuku.Shizuku
 
 private val bg = Color(0xFF0B0D12)
 private val surface = Color(0xFF151922)
@@ -65,7 +67,7 @@ private fun KzMapperScreen(ctx: Context) {
         }
     }
     var tab by remember { mutableIntStateOf(0) }
-    var status by remember { mutableStateOf("Aguardando ativação") }
+    var status by remember { mutableStateOf("Shizuku não verificado") }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = accent, secondary = cyan, background = bg, surface = surface)) {
         Scaffold(
@@ -112,22 +114,45 @@ private fun KzMapperScreen(ctx: Context) {
                                         Spacer(Modifier.width(8.dp))
                                         Text("ATIVAÇÃO POR DEPURAÇÃO WI-FI", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                     }
-                                    Text("Autorize o pareamento ADB sem fio nas opções do desenvolvedor. O Android exige confirmação manual no aparelho.",
+                                    Text("1. Abra o Shizuku e inicie o serviço usando Depuração sem fio. 2. Volte aqui e autorize o KZ PRO.",
                                         color = muted, fontSize = 12.sp, lineHeight = 18.sp)
                                     Row(Modifier.fillMaxWidth().background(surface2, RoundedCornerShape(10.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Box(Modifier.size(8.dp).background(Color(0xFFFFB547), CircleShape))
+                                        Box(Modifier.size(8.dp).background(if (status.startsWith("ADB autorizado")) Color(0xFF48D597) else Color(0xFFFFB547), CircleShape))
                                         Spacer(Modifier.width(8.dp))
-                                        Text(status, color = Color(0xFFFFC66D), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(status, color = if (status.startsWith("ADB autorizado")) Color(0xFF48D597) else Color(0xFFFFC66D), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                     Button(onClick = {
-                                        try { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                                        catch (_: Exception) { ctx.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                        val launch = ctx.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+                                        if (launch != null) ctx.startActivity(launch)
+                                        else ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://shizuku.rikka.app/download/")))
                                     }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
                                         Icon(Icons.Default.Wifi, null)
                                         Spacer(Modifier.width(8.dp))
-                                        Text("ABRIR OPÇÕES DO DESENVOLVEDOR", fontWeight = FontWeight.Bold)
+                                        Text("ABRIR / BAIXAR SHIZUKU", fontWeight = FontWeight.Bold)
                                     }
-                                    Text("Atenção: o pareamento abre as configurações do Android. A conexão ADB automatizada ainda não está implementada nesta versão.",
+                                    OutlinedButton(onClick = {
+                                        try { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                        catch (_: Exception) { ctx.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                    }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                                        Text("ABRIR DEPURAÇÃO SEM FIO")
+                                    }
+                                    Button(onClick = {
+                                        try {
+                                            if (!Shizuku.pingBinder()) {
+                                                status = "Shizuku não está iniciado"
+                                            } else if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
+                                                status = "ADB autorizado • Shizuku conectado"
+                                            } else {
+                                                Shizuku.requestPermission(2406)
+                                                status = "Solicitação enviada • confirme a permissão"
+                                            }
+                                        } catch (_: Exception) {
+                                            status = "Não foi possível consultar Shizuku"
+                                        }
+                                    }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                                        Text("VERIFICAR E AUTORIZAR KZ PRO", fontWeight = FontWeight.Bold)
+                                    }
+                                    Text("O serviço Shizuku precisa ser iniciado manualmente por Depuração sem fio após reiniciar o celular. O KZ PRO verifica a sessão e solicita autorização própria.",
                                         color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                                 }
                             }
