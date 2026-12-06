@@ -39,4 +39,3 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  item{Text("Protótipo funcional de teclas para toques posicionados. Mira contínua/movimento do mouse e ativação Shizuku/ADB ainda precisam de implementação e testes.",color=Color.Gray,fontSize=10.sp)}
  }}
  }}
-}
