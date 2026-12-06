@@ -1,19 +1,15 @@
 package com.kzpromapper.app
-
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,116 +18,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-private val Bg = Color(0xFF09090D)
-private val Panel = Color(0xFF15131B)
-private val Purple = Color(0xFF9B5CFF)
-private val Muted = Color(0xFFAAA4B5)
-
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent { KZMapperApp(getSharedPreferences("kz_mapper", Context.MODE_PRIVATE)) }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun KZMapperApp(prefs: android.content.SharedPreferences) {
-    var general by remember { mutableFloatStateOf(prefs.getFloat("general", 95f)) }
-    var redDot by remember { mutableFloatStateOf(prefs.getFloat("redDot", 90f)) }
-    var scope2 by remember { mutableFloatStateOf(prefs.getFloat("scope2", 85f)) }
-    var scope4 by remember { mutableFloatStateOf(prefs.getFloat("scope4", 80f)) }
-    var awm by remember { mutableFloatStateOf(prefs.getFloat("awm", 50f)) }
-    var freeLook by remember { mutableFloatStateOf(prefs.getFloat("freeLook", 75f)) }
-    var hudSize by remember { mutableFloatStateOf(prefs.getFloat("hudSize", 48f)) }
-    var hudOpacity by remember { mutableFloatStateOf(prefs.getFloat("hudOpacity", 80f)) }
-    var profileName by remember { mutableStateOf(prefs.getString("profile", "Principal") ?: "Principal") }
-    var status by remember { mutableStateOf("Personalize e salve suas preferências") }
-
-    MaterialTheme(colorScheme = darkColorScheme(primary = Purple, background = Bg, surface = Panel, onBackground = Color.White, onSurface = Color.White)) {
-        Scaffold(containerColor = Bg, topBar = {
-            TopAppBar(title = {
-                Column {
-                    Text("KZ PRO", fontWeight = FontWeight.Black, fontSize = 22.sp, color = Color.White)
-                    Text("MAPPER • GAMING EDITION", fontSize = 9.sp, color = Purple, letterSpacing = 2.sp)
-                }
-            }, actions = { Icon(Icons.Default.SportsEsports, null, tint = Purple, modifier = Modifier.padding(end = 18.dp).size(28.dp)) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Bg))
-        }) { padding ->
-            Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("PAINEL DE MOBILIDADE", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                                Text("Sua configuração,\nseu ritmo.", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 29.sp)
-                            }
-                            Icon(Icons.Default.Bolt, null, tint = Purple, modifier = Modifier.size(54.dp))
-                        }
-                        Text("Organize suas preferências para o Free Fire.", color = Muted, fontSize = 12.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AssistChip(onClick = { general=100f; redDot=95f; scope2=90f; scope4=85f; awm=55f; freeLook=80f; status="Preset Equilibrado aplicado" }, label = { Text("Equilibrado") }, leadingIcon = { Icon(Icons.Default.Tune, null) })
-                            AssistChip(onClick = { general=100f; redDot=100f; scope2=95f; scope4=90f; awm=60f; freeLook=85f; status="Preset Rápido aplicado" }, label = { Text("Rápido") }, leadingIcon = { Icon(Icons.Default.Bolt, null) })
-                        }
-                    }
-                }
-                SectionTitle("SENSIBILIDADE", "Valores de referência para ajustar no jogo")
-                Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SettingSlider("Geral", general) { general = it }
-                        SettingSlider("Ponto vermelho", redDot) { redDot = it }
-                        SettingSlider("Mira 2x", scope2) { scope2 = it }
-                        SettingSlider("Mira 4x", scope4) { scope4 = it }
-                        SettingSlider("Mira AWM", awm) { awm = it }
-                        SettingSlider("Olhadinha", freeLook) { freeLook = it }
-                    }
-                }
-                SectionTitle("HUD", "Tamanho e transparência de referência")
-                Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SettingSlider("Tamanho dos botões", hudSize) { hudSize = it }
-                        SettingSlider("Opacidade", hudOpacity) { hudOpacity = it }
-                        Text("Use esses valores como referência ao ajustar o HUD manualmente no jogo.", color = Muted, fontSize = 11.sp)
-                    }
-                }
-                SectionTitle("PERFIL", "Salve suas preferências neste aparelho")
-                Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(value = profileName, onValueChange = { profileName = it }, label = { Text("Nome do perfil") }, singleLine = true, modifier = Modifier.fillMaxWidth(), colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Purple, focusedLabelColor = Purple))
-                        Button(onClick = {
-                            prefs.edit().putFloat("general",general).putFloat("redDot",redDot).putFloat("scope2",scope2).putFloat("scope4",scope4).putFloat("awm",awm).putFloat("freeLook",freeLook).putFloat("hudSize",hudSize).putFloat("hudOpacity",hudOpacity).putString("profile",profileName).apply()
-                            status = "Perfil '$profileName' salvo neste aparelho"
-                        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Purple), shape = RoundedCornerShape(12.dp)) {
-                            Icon(Icons.Default.Save, null); Spacer(Modifier.width(8.dp)); Text("SALVAR CONFIGURAÇÃO", fontWeight = FontWeight.Bold)
-                        }
-                        Text(status, color = Muted, fontSize = 11.sp)
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 22.dp)) {
-                    Icon(Icons.Default.Info, null, tint = Purple, modifier = Modifier.size(16.dp))
-                    Text("App auxiliar: não modifica o Free Fire nem aplica ajustes automaticamente.", color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SectionTitle(title: String, subtitle: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 1.sp)
-        Text(subtitle, color = Muted, fontSize = 11.sp)
-    }
-}
-
-@Composable
-private fun SettingSlider(label: String, value: Float, onChange: (Float) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
-            Text(value.toInt().toString(), color = Purple, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        }
-        Slider(value = value, onValueChange = onChange, valueRange = 0f..200f, colors = SliderDefaults.colors(thumbColor = Purple, activeTrackColor = Purple, inactiveTrackColor = Color(0xFF393342)))
-    }
+private val bg=Color(0xFF09090D); private val panel=Color(0xFF17141F); private val purple=Color(0xFF9B5CFF)
+private data class Bind(val name:String,val key:Int,val x:Float,val y:Float)
+private val defaults=listOf(Bind("Atirar",KeyEvent.KEYCODE_J,.86f,.72f),Bind("Pular",KeyEvent.KEYCODE_SPACE,.88f,.48f),Bind("Agachar",KeyEvent.KEYCODE_C,.78f,.82f),Bind("Recarregar",KeyEvent.KEYCODE_R,.68f,.76f),Bind("Interagir",KeyEvent.KEYCODE_F,.55f,.72f),Bind("Habilidade",KeyEvent.KEYCODE_E,.72f,.58f))
+class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{Screen(this)}}}
+@Composable private fun Screen(ctx:Context){
+ val prefs=remember{ctx.getSharedPreferences("kz_mapper",Context.MODE_PRIVATE)}
+ val bindings=remember{mutableStateListOf<Bind>().apply{defaults.forEach{b->add(Bind(b.name,prefs.getInt("key_"+b.name,b.key),prefs.getFloat("x_"+b.name,b.x),prefs.getFloat("y_"+b.name,b.y)))}}}
+ var note by remember{mutableStateOf("Conecte teclado/mouse por Bluetooth ou USB-OTG")}
+ MaterialTheme(colorScheme=darkColorScheme(primary=purple,background=bg,surface=panel)){
+ Scaffold(containerColor=bg,topBar={TopAppBar(title={Column{Text("KZ PRO MAPPER",fontWeight=FontWeight.Black,color=Color.White);Text("KEYBOARD • MOUSE • ANDROID",fontSize=10.sp,color=purple)}},colors=TopAppBarDefaults.topAppBarColors(containerColor=bg))}){pad->
+ LazyColumn(Modifier.padding(pad).fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+ item{Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text("CENTRAL DE MAPEAMENTO",color=purple,fontWeight=FontWeight.Bold);Text("Transforme teclas em toques no jogo",color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold);Text("Entrada por teclado e mouse Bluetooth ou USB/OTG reconhecidos pelo Android.",color=Color.LightGray,fontSize=12.sp)}}}
+ item{Text("ATIVAÇÃO",color=purple,fontWeight=FontWeight.Bold)}
+ item{Card(colors=CardDefaults.cardColors(containerColor=panel)){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text("Serviço de acessibilidade",color=Color.White,fontWeight=FontWeight.SemiBold);Text("Ative o serviço KZ PRO nas configurações para receber teclas e executar gestos.",color=Color.LightGray,fontSize=12.sp);Button(onClick={ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))},modifier=Modifier.fillMaxWidth()){Text("ABRIR ACESSIBILIDADE")};Text("ADB Wi-Fi e Shizuku ainda não estão integrados nesta versão.",color=Color(0xFFFFC66D),fontSize=11.sp)}}}
+ item{Text("MAPA DE TECLAS",color=purple,fontWeight=FontWeight.Bold)}
+ items(bindings){b->Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(14.dp)){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(b.name,color=Color.White,fontWeight=FontWeight.SemiBold);Text("Tecla: "+KeyEvent.keyCodeToString(b.key).removePrefix("KEYCODE_"),color=Color.LightGray,fontSize=11.sp);Text("Toque em: "+(b.x*100).toInt()+"% • "+(b.y*100).toInt()+"%",color=purple,fontSize=10.sp)};TextButton(onClick={val i=bindings.indexOf(b);if(i>=0)bindings[i]=Bind(b.name,if(b.key==KeyEvent.KEYCODE_J)KeyEvent.KEYCODE_K else if(b.key==KeyEvent.KEYCODE_SPACE)KeyEvent.KEYCODE_W else if(b.key==KeyEvent.KEYCODE_R)KeyEvent.KEYCODE_T else if(b.key==KeyEvent.KEYCODE_F)KeyEvent.KEYCODE_G else if(b.key==KeyEvent.KEYCODE_C)KeyEvent.KEYCODE_V else KeyEvent.KEYCODE_Q,b.x,b.y)}){Text("Trocar tecla")}};Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton(onClick={val i=bindings.indexOf(b);if(i>=0)bindings[i]=b.copy(x=(b.x-.05f).coerceAtLeast(.05f))}){Text("←")};TextButton(onClick={val i=bindings.indexOf(b);if(i>=0)bindings[i]=b.copy(x=(b.x+.05f).coerceAtMost(.95f))}){Text("→")};TextButton(onClick={val i=bindings.indexOf(b);if(i>=0)bindings[i]=b.copy(y=(b.y-.05f).coerceAtLeast(.05f))}){Text("↑")};TextButton(onClick={val i=bindings.indexOf(b);if(i>=0)bindings[i]=b.copy(y=(b.y+.05f).coerceAtMost(.95f))}){Text("↓")}}}}}
+ item{Button(onClick={bindings.forEach{prefs.edit().putInt("key_"+it.name,it.key).putFloat("x_"+it.name,it.x).putFloat("y_"+it.name,it.y).apply()};note="Mapa salvo neste aparelho"},modifier=Modifier.fillMaxWidth()){Text("SALVAR MAPA")};Text(note,color=Color.LightGray,fontSize=11.sp)}
+ item{Text("Protótipo funcional de teclas para toques posicionados. Mira contínua/movimento do mouse e ativação Shizuku/ADB ainda precisam de implementação e testes.",color=Color.Gray,fontSize=10.sp)}
+ }}
+ }}
 }
